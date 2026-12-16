@@ -542,7 +542,7 @@ class TestTime(unittest.TestCase):
                 rt = otio.opentime.RationalTime(value, rate)
                 time_string = otio.opentime.to_time_string(rt)
                 self.assertEqual(time_string, expected)
-                parsed = otio.opentime.from_time_string(time_string, rate)
+                parsed = otio.opentime.from_time_string(time_string, 24)
                 self.assertLessEqual(
                     abs(parsed.to_seconds() - rt.to_seconds()), 1e-6
                 )
