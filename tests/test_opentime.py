@@ -526,6 +526,27 @@ class TestTime(unittest.TestCase):
             str(otio.opentime.from_time_string(otio.opentime.to_time_string(rt), 24))
         )
 
+    def test_time_string_small_fractional_seconds(self):
+        cases = [
+            (0.00005, 1, "00:00:00.00005"),
+            (3.00005, 1, "00:00:03.00005"),
+            (1, 20000, "00:00:00.00005"),
+            (1, 24000, "00:00:00.000042"),
+            (1, 96000, "00:00:00.00001"),
+            (-1, 24000, "-00:00:00.000042"),
+            (0.0001, 1, "00:00:00.0001"),
+            (0, 1, "00:00:00.0"),
+        ]
+        for value, rate, expected in cases:
+            with self.subTest(value=value, rate=rate):
+                rt = otio.opentime.RationalTime(value, rate)
+                time_string = otio.opentime.to_time_string(rt)
+                self.assertEqual(time_string, expected)
+                parsed = otio.opentime.from_time_string(time_string, rate)
+                self.assertLessEqual(
+                    abs(parsed.to_seconds() - rt.to_seconds()), 1e-6
+                )
+
     def test_long_running_time_string_24(self):
         final_frame_number = 24 * 60 * 60 * 24 - 1
         final_time = otio.opentime.from_frames(final_frame_number, 24)
