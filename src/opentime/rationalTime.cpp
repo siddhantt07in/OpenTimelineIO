@@ -631,7 +631,20 @@ RationalTime::to_time_string() const
     std::string seconds_str = string_printf("%02d", (int) intpart);
 
     // get the fractional component (with enough digits of resolution)
-    std::string microseconds_str = string_printf("%.7g", fractpart);
+    std::string microseconds_str;
+    if (fractpart > 0.0 && fractpart < 0.0001)
+    {
+        // General formatting can use exponent notation for small fractions.
+        microseconds_str = string_printf("%.6f", fractpart);
+        while (microseconds_str.size() > 3 && microseconds_str.back() == '0')
+        {
+            microseconds_str.pop_back();
+        }
+    }
+    else
+    {
+        microseconds_str = string_printf("%.7g", fractpart);
+    }
 
     // trim leading 0
     microseconds_str = microseconds_str.substr(1);
